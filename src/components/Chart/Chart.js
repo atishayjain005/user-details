@@ -11,10 +11,10 @@ export default function Chart() {
   const { users: state } = result;
   const labels = [];
   const content = [];
-  if (result.loading || result.error || !state.length) return <DataState {...result} />;
+
 
   state.forEach((data) => {
-    labels.push(data.first_name);
+    labels.push(`${data.first_name} ${data.last_name}`);
     content.push(data.salary);
   });
 
@@ -52,5 +52,17 @@ export default function Chart() {
     ],
   };
 
-  return <Pie data={data} />;
+  const total = state.reduce((sum, user) => sum + user.salary, 0);
+  return <section aria-labelledby="chart-heading">
+    <h1 id="chart-heading">Salary distribution</h1>
+    <p>Values from the existing repository dataset; currency and reporting period are not specified.</p>
+    <DataState {...result} />
+    {!!state.length && <>
+      {total > 0 ? <div className="chart-container"><Pie data={data} options={{ maintainAspectRatio: false, plugins: { legend: { display: false } } }} role="img" aria-label="Salary distribution. Exact values are listed below." /></div> : <p role="status">All salary values are zero; there are no proportions to chart.</p>}
+      <h2>Chart values</h2>
+      <dl className="chart-values">{state.map((user, index) => <div key={index}>
+        <dt>{user.first_name} {user.last_name}</dt><dd>{user.salary.toLocaleString('en-US')}</dd>
+      </div>)}</dl>
+    </>}
+  </section>;
 }
