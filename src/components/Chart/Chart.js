@@ -1,34 +1,20 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
+import useUsers from "../../data/useUsers";
+import DataState from "../../data/DataState";
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from "chart.js";
 import { Pie } from "react-chartjs-2";
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
 export default function Chart() {
-  const [state, setState] = useState([]);
-  const [loader, setLoader] = useState(true);
+  const result = useUsers();
+  const { users: state } = result;
   const labels = [];
   const content = [];
 
-  const fetchData = () => {
-    fetch(`./data.json`)
-      .then((resp) => {
-        return resp.json();
-      })
-      .then((data) => {
-        setState(data);
-      });
-  };
-
-  useEffect(() => {
-    setTimeout(() => {
-      setLoader(false);
-      fetchData();
-    }, 6000);
-  }, []);
 
   state.forEach((data) => {
-    labels.push(data.first_name);
+    labels.push(`${data.first_name} ${data.last_name}`);
     content.push(data.salary);
   });
 
@@ -66,17 +52,17 @@ export default function Chart() {
     ],
   };
 
-  return (
-    <div>
-      {!loader ? (
-        <Pie data={data} />
-      ) : (
-        <div className="d-flex py-5 justify-content-center text-center align-items-center">
-          <div className="spinner-border " role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
-        </div>
-      )}
-    </div>
-  );
+  const total = state.reduce((sum, user) => sum + user.salary, 0);
+  return <section aria-labelledby="chart-heading">
+    <h1 id="chart-heading">Salary distribution</h1>
+    <p>Values from the existing repository dataset; currency and reporting period are not specified.</p>
+    <DataState {...result} />
+    {!!state.length && <>
+      {total > 0 ? <div className="chart-container"><Pie data={data} options={{ maintainAspectRatio: false, plugins: { legend: { display: false } } }} role="img" aria-label="Salary distribution. Exact values are listed below." /></div> : <p role="status">All salary values are zero; there are no proportions to chart.</p>}
+      <h2>Chart values</h2>
+      <dl className="chart-values">{state.map((user, index) => <div key={index}>
+        <dt>{user.first_name} {user.last_name}</dt><dd>{user.salary.toLocaleString('en-US')}</dd>
+      </div>)}</dl>
+    </>}
+  </section>;
 }

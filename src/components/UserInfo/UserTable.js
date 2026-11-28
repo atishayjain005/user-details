@@ -1,62 +1,21 @@
-import React, { useState, useEffect } from "react";
+import useUsers from "../../data/useUsers";
+import DataState from "../../data/DataState";
 
 export default function UserTable() {
-  const [state, setState] = useState([]);
-  const [loader, setLoader] = useState(true);
-
-  const fetchData = () => {
-    fetch(`./data.json`)
-      .then((resp) => {
-        return resp.json();
-      })
-      .then((data) => {
-        setState(data);
-      });
-  };
-
-  useEffect(() => {
-    setTimeout(() => {
-      setLoader(false);
-      fetchData();
-    }, 6000);
-  }, []);
-
-  return (
-    <div>
-      {!loader ? (
-        <table className="table table-light border border-2 table-striped">
-          <thead>
-            <tr>
-              <th>S.no.</th>
-              <th>First Name</th>
-              <th>Last Name</th>
-              <th>Email</th>
-              <th>Salary</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {state.map((e, index) => {
-              const { first_name, last_name, email, salary } = e;
-              return (
-                <tr key={index}>
-                  <th>{index + 1}</th>
-                  <td>{first_name}</td>
-                  <td>{last_name}</td>
-                  <td>{email}</td>
-                  <td>{salary}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      ) : (
-        <div className="d-flex py-5 justify-content-center text-center align-items-center">
-          <div className="spinner-border " role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
-        </div>
-      )}
-    </div>
-  );
+  const result = useUsers();
+  return <section aria-labelledby="users-heading">
+    <h1 id="users-heading">User table</h1>
+    <p>Existing repository dataset. Salary currency and reporting period are not specified.</p>
+    <DataState {...result} />
+    {!!result.users.length && <div className="table-scroll" role="region" aria-label="User details table; scroll horizontally on small screens" tabIndex="0">
+      <table className="table table-light table-striped">
+        <caption>{result.users.length} records from the bundled dataset</caption>
+        <thead><tr>{['No.', 'First name', 'Last name', 'Email', 'Salary'].map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
+        <tbody>{result.users.map((user, index) => <tr key={index}>
+          <th scope="row">{index + 1}</th><td>{user.first_name}</td><td>{user.last_name}</td>
+          <td className="email-cell">{user.email}</td><td className="salary-cell">{user.salary.toLocaleString('en-US')}</td>
+        </tr>)}</tbody>
+      </table>
+    </div>}
+  </section>;
 }
