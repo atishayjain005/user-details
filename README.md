@@ -1,70 +1,35 @@
-# Getting Started with Create React App
+# User Details
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A React application with a table and salary pie chart for the existing bundled dataset. The two views support direct navigation, loading, retry, empty states and keyboard access. The chart includes readable values; the table scrolls horizontally on narrow screens.
 
-## Available Scripts
+## Run and validate
 
-In the project directory, you can run:
+Use Node.js 22 and npm:
 
-### `npm start`
+```sh
+npm ci --ignore-scripts
+npm start
+CI=true npm test -- --watchAll=false --runInBand
+npm run build
+```
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+The build includes ESLint checks. There is no separate TypeScript check. Tests cover data validation, request recovery/cancellation, empty responses, navigation history, table semantics and chart alternatives. Chart canvas rendering is checked manually in a browser; component tests mock the canvas wrapper.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Data and routes
 
-### `npm test`
+- `/` displays `public/data.json`; `/page-two` displays its salary distribution.
+- Records require nonempty `first_name`, `last_name`, and `email` strings, and finite nonnegative numeric `salary` values. Invalid responses show a retry action. Requests time out after 15 seconds and are cancelled on unmount.
+- Existing records are unchanged. Their provenance, salary currency and reporting period are unverified. Do not represent this as a real employee/payroll system; verify permission to publish these records before production release.
+- There is no backend, editing, authentication or persistence. No API key is required.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Hosting and release blockers
 
-### `npm run build`
+Build output is `build/`. BrowserRouter requires a static-host fallback to `index.html` for application routes, while real assets including `/data.json` must be served normally. A Netlify-compatible fallback is included; use only existing free infrastructure. No new hosting service is provisioned by this change.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Before production release:
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+1. Resolve legacy dependency vulnerabilities through a separately scoped tooling migration. The clean install on 29 November 2026 reported 80 findings: 7 critical, 36 high, 23 moderate and 14 low. Do not use a forced audit fix without reviewing breaking changes.
+2. Verify dataset provenance and publication rights.
+3. Verify the deployed commit, both routes including direct reload, retry behavior, keyboard navigation, readable chart values and 320px layout.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+A passing test/build or pushed branch does not establish public deployment. See `docs/improvement-log.md` and the PR for verified state.
