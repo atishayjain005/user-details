@@ -1,29 +1,15 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
+import useUsers from "../../data/useUsers";
+import DataState from "../../data/DataState";
 
 export default function UserTable() {
-  const [state, setState] = useState([]);
-  const [loader, setLoader] = useState(true);
-
-  const fetchData = () => {
-    fetch(`./data.json`)
-      .then((resp) => {
-        return resp.json();
-      })
-      .then((data) => {
-        setState(data);
-      });
-  };
-
-  useEffect(() => {
-    setTimeout(() => {
-      setLoader(false);
-      fetchData();
-    }, 6000);
-  }, []);
+  const result = useUsers();
+  const { users: state } = result;
+  if (result.loading || result.error || !state.length) return <DataState {...result} />;
 
   return (
     <div>
-      {!loader ? (
+      {(
         <table className="table table-light border border-2 table-striped">
           <thead>
             <tr>
@@ -50,12 +36,6 @@ export default function UserTable() {
             })}
           </tbody>
         </table>
-      ) : (
-        <div className="d-flex py-5 justify-content-center text-center align-items-center">
-          <div className="spinner-border " role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
-        </div>
       )}
     </div>
   );

@@ -1,31 +1,17 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
+import useUsers from "../../data/useUsers";
+import DataState from "../../data/DataState";
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from "chart.js";
 import { Pie } from "react-chartjs-2";
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
 export default function Chart() {
-  const [state, setState] = useState([]);
-  const [loader, setLoader] = useState(true);
+  const result = useUsers();
+  const { users: state } = result;
   const labels = [];
   const content = [];
-
-  const fetchData = () => {
-    fetch(`./data.json`)
-      .then((resp) => {
-        return resp.json();
-      })
-      .then((data) => {
-        setState(data);
-      });
-  };
-
-  useEffect(() => {
-    setTimeout(() => {
-      setLoader(false);
-      fetchData();
-    }, 6000);
-  }, []);
+  if (result.loading || result.error || !state.length) return <DataState {...result} />;
 
   state.forEach((data) => {
     labels.push(data.first_name);
@@ -66,17 +52,5 @@ export default function Chart() {
     ],
   };
 
-  return (
-    <div>
-      {!loader ? (
-        <Pie data={data} />
-      ) : (
-        <div className="d-flex py-5 justify-content-center text-center align-items-center">
-          <div className="spinner-border " role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
-        </div>
-      )}
-    </div>
-  );
+  return <Pie data={data} />;
 }
